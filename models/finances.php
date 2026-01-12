@@ -50,12 +50,34 @@ abstract class Finances {
     }
 
     public function getAll() {
-        $sql = "SELECT * FROM {$this->table} WHERE user_id = ?";
+        $sql = "SELECT t.id, t.amount, t.date, t.description, t.category_id, c.name FROM {$this->table} t
+        inner join categories c ON c.id = t.category_id  WHERE user_id = ?";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$this->user_id]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+      public function get($id) {
+        $sql = "SELECT * FROM {$this->table} WHERE user_id = ? AND id=?";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$this->user_id,$id]);
+        return $stmt->fetch();
+    }
+
+    public function getAvailableCa(){
+        $sql="SELECT * from categories c inner join {$this->table} ON c.id={$this->table}.category_id where user_id=?";
+         $stmt = $this->db->prepare($sql);
+        $stmt->execute([$this->user_id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function filter($category_id){
+        $sql="SELECT * from {$this->table} inner join categories c ON c.id={$this->table}.category_id  where category_id=? and user_id=?";
+         $stmt = $this->db->prepare($sql);
+        $stmt->execute([$category_id,$this->user_id]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC); 
+
+    }
+     
     public function getAmounts() {
         $sql = "SELECT amount FROM {$this->table} WHERE user_id = ?";
         $stmt = $this->db->prepare($sql);
@@ -73,7 +95,8 @@ abstract class Finances {
     public function delete($id) {
         $sql = "DELETE FROM {$this->table} WHERE id = ?";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([$id]);
+        var_dump($stmt->execute([$id]));
+        return ;
     }
 
     public function update($id){
